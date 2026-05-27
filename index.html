@@ -1,0 +1,294 @@
+import { useState } from "react";
+
+export default function FashionStoreStarter() {
+  const [cart, setCart] = useState([]);
+
+  const products = [
+    {
+      id: 1,
+      name: "A01 AAAAA",
+      price: 980,
+      sizes: ["S", "M", "L"],
+      image:
+        "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1200&auto=format&fit=crop",
+    },
+    {
+      id: 2,
+      name: "A02 BBBBB",
+      price: 1280,
+      sizes: ["M", "L"],
+      image:
+        "https://images.unsplash.com/photo-1506629905607-d9b1b2d7b1b1?q=80&w=1200&auto=format&fit=crop",
+    },
+    {
+      id: 3,
+      name: "A03 CCCCC",
+      price: 1580,
+      sizes: ["Free Size"],
+      image:
+        "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1200&auto=format&fit=crop",
+    },
+  ];
+
+  // 每個商品的尺寸選擇
+  const [selectedSizes, setSelectedSizes] = useState({});
+
+  const handleSizeSelect = (productId, size) => {
+    setSelectedSizes({
+      ...selectedSizes,
+      [productId]: size,
+    });
+  };
+
+  // 加入購物車
+  const addToCart = (product) => {
+    const selectedSize = selectedSizes[product.id];
+
+    if (!selectedSize) {
+      alert("請先選擇尺寸");
+      return;
+    }
+
+    setCart([
+      ...cart,
+      {
+        ...product,
+        selectedSize,
+      },
+    ]);
+  };
+
+  // 總金額
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+
+  // 跳轉官方 LINE
+  const checkoutToLine = () => {
+    if (cart.length === 0) {
+      alert("購物車是空的");
+      return;
+    }
+
+    const orderText = cart
+      .map(
+        (item) =>
+          `• ${item.name} / ${item.selectedSize} / NT$${item.price}`
+      )
+      .join("\n");
+
+    const message = encodeURIComponent(
+      `您好，我想購買：\n\n${orderText}\n\n總金額：NT$${total}`
+    );
+
+    // 換成你的官方 LINE ID
+    const lineUrl = `https://lin.ee/vIFOki2`;
+
+    window.open(lineUrl, "_blank");
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-black">
+      {/* Navbar */}
+      <header className="sticky top-0 z-50 border-b bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <h1 className="text-2xl font-semibold tracking-[0.3em]">
+            FACET
+          </h1>
+
+          <div className="flex items-center gap-6">
+            <nav className="hidden gap-8 text-sm md:flex">
+              <a href="#collection" className="hover:opacity-60">
+                COLLECTION
+              </a>
+
+              <a href="#about" className="hover:opacity-60">
+                ABOUT
+              </a>
+            </nav>
+
+            <div className="rounded-full border px-4 py-2 text-sm">
+              Cart ({cart.length})
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="relative h-[80vh] overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=1600&auto=format&fit=crop"
+          alt="fashion"
+          className="h-full w-full object-cover"
+        />
+
+        <div className="absolute inset-0 bg-black/30" />
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
+          <p className="mb-4 text-sm tracking-[0.4em]">
+            EVERY FACET OF YOU
+          </p>
+
+          <h2 className="max-w-3xl px-4 text-5xl font-semibold leading-tight md:text-7xl">
+            Minimal Daily Wear
+          </h2>
+
+          <button className="mt-8 rounded-full border border-white px-8 py-3 text-sm transition hover:bg-white hover:text-black">
+            SHOP NOW
+          </button>
+        </div>
+      </section>
+
+      {/* Products */}
+      <section id="collection" className="mx-auto max-w-7xl px-6 py-20">
+        <div className="mb-12">
+          <p className="text-sm tracking-[0.3em] text-neutral-500">
+            COLLECTION
+          </p>
+
+          <h3 className="mt-2 text-4xl font-semibold">
+            New Arrival
+          </h3>
+        </div>
+
+        <div className="grid gap-10 md:grid-cols-3">
+          {products.map((product) => (
+            <div
+              key={product.id}
+              className="overflow-hidden rounded-[2rem] border border-neutral-200 bg-white p-4 shadow-sm"
+            >
+              <div className="overflow-hidden rounded-[1.5rem]">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="h-[420px] w-full object-cover transition duration-500 hover:scale-105"
+                />
+              </div>
+
+              <div className="mt-5">
+                <h4 className="text-xl font-medium">
+                  {product.name}
+                </h4>
+
+                <p className="mt-2 text-lg text-neutral-700">
+                  NT${product.price}
+                </p>
+
+                {/* Sizes */}
+                <div className="mt-5">
+                  <p className="mb-2 text-sm text-neutral-500">
+                    SIZE
+                  </p>
+
+                  <div className="flex gap-2">
+                    {product.sizes.map((size) => (
+                      <button
+                        key={size}
+                        onClick={() =>
+                          handleSizeSelect(product.id, size)
+                        }
+                        className={`rounded-full border px-4 py-2 text-sm transition ${
+                          selectedSizes[product.id] === size
+                            ? "bg-black text-white"
+                            : "hover:bg-neutral-100"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Add to cart */}
+                <button
+                  onClick={() => addToCart(product)}
+                  className="mt-6 w-full rounded-full bg-black px-5 py-3 text-sm text-white transition hover:opacity-80"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Cart */}
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <div className="rounded-[2rem] bg-neutral-100 p-8">
+          <div className="flex items-center justify-between">
+            <h3 className="text-3xl font-semibold">
+              Shopping Cart
+            </h3>
+
+            <p className="text-lg">
+              Total: NT${total}
+            </p>
+          </div>
+
+          <div className="mt-8 space-y-4">
+            {cart.length === 0 ? (
+              <p className="text-neutral-500">
+                購物車目前是空的
+              </p>
+            ) : (
+              cart.map((item, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between rounded-2xl bg-white p-4"
+                >
+                  <div>
+                    <p className="font-medium">
+                      {item.name}
+                    </p>
+
+                    <p className="text-sm text-neutral-500">
+                      Size: {item.selectedSize}
+                    </p>
+                  </div>
+
+                  <p>NT${item.price}</p>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Checkout */}
+          <button
+            onClick={checkoutToLine}
+            className="mt-8 w-full rounded-full bg-black py-4 text-white transition hover:opacity-80"
+          >
+            Checkout with LINE
+          </button>
+
+          <p className="mt-4 text-center text-sm text-neutral-500">
+            點擊後將自動跳轉至官方 LINE 下單
+          </p>
+        </div>
+      </section>
+
+      {/* About */}
+      <section
+        id="about"
+        className="mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-2"
+      >
+        <img
+          src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200&auto=format&fit=crop"
+          alt="about"
+          className="h-full rounded-[2rem] object-cover"
+        />
+
+        <div className="flex flex-col justify-center">
+          <p className="text-sm tracking-[0.3em] text-neutral-500">
+            ABOUT FACET
+          </p>
+
+          <h3 className="mt-4 text-4xl font-semibold leading-tight">
+            Wear your everyday mood.
+          </h3>
+
+          <p className="mt-6 leading-8 text-neutral-600">
+            Every FACET of you matters.
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}
